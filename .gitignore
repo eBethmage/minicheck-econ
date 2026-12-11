@@ -1,0 +1,7 @@
+# Created by install.sh
+.tools/
+models/
+nltk_data/
+
+__pycache__/
+.DS_Store

@@ -1,0 +1,21 @@
+#!/bin/bash
+# MiniCheck Local: runs the engine with this folder's private Python.
+# Usage: minicheck --help
+set -euo pipefail
+
+# Find this folder, also when bin/minicheck is reached through a symlink.
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  DIR="$(cd "$(dirname "$SELF")" && pwd -P)"
+  SELF="$(readlink "$SELF")"
+  case "$SELF" in /*) ;; *) SELF="$DIR/$SELF" ;; esac
+done
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd -P)"
+
+PY="$ROOT/.tools/python3"
+if [ ! -x "$PY" ]; then
+  echo "minicheck: not installed yet. Run: bash \"$ROOT/install.sh\"" >&2
+  exit 3
+fi
+# -I: ignore the user's own Python settings (PYTHONPATH, user site-packages, ...).
+exec "$PY" -I "$ROOT/engine/run.py" "$@"

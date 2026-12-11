@@ -1,0 +1,22 @@
+#!/bin/bash
+# MiniCheck Local's own Python, with minicheck_local, pandas and numpy ready to import.
+#   bin/python my_script.py      run a script
+#   bin/python                   interactive session
+set -euo pipefail
+
+# Find this folder, also when bin/python is reached through a symlink.
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  DIR="$(cd "$(dirname "$SELF")" && pwd -P)"
+  SELF="$(readlink "$SELF")"
+  case "$SELF" in /*) ;; *) SELF="$DIR/$SELF" ;; esac
+done
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd -P)"
+
+PY="$ROOT/.tools/python3"
+if [ ! -x "$PY" ]; then
+  echo "MiniCheck Local is not installed yet. Run: bash \"$ROOT/install.sh\"" >&2
+  exit 3
+fi
+# -E -s: ignore the user's own Python settings (PYTHONPATH, user site-packages).
+exec "$PY" -E -s "$@"
